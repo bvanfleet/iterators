@@ -9,10 +9,19 @@ final class ReverseOperation implements IteratorOperation
     public function __invoke(iterable $items, mixed ...$args): iterable
     {
         $preserveKeys = $args[0] ?? true;
-        $values = iterator_to_array($items, true);
+        $values = [];
+        foreach ($items as $key => $value) {
+            $values[] = [$key, $value];
+        }
 
-        foreach (array_reverse($values, $preserveKeys) as $key => $value) {
-            yield $key => $value;
+        for ($index = count($values) - 1; $index >= 0; $index--) {
+            [$key, $value] = $values[$index];
+
+            if ($preserveKeys || is_string($key)) {
+                yield $key => $value;
+            } else {
+                yield $value;
+            }
         }
     }
 }

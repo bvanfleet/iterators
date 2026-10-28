@@ -19,6 +19,7 @@ use Iterators\Operations\KeysOperation;
 use Iterators\Operations\MapOperation;
 use Iterators\Operations\MergeOperation;
 use Iterators\Operations\PadOperation;
+use Iterators\Operations\PushOperation;
 use Iterators\Operations\ReplaceOperation;
 use Iterators\Operations\ReplaceRecursiveOperation;
 use Iterators\Operations\ReverseOperation;
@@ -41,6 +42,7 @@ use Iterators\Operations\ValuesOperation;
  * @method self replace(array ...$replacements)
  * @method self replace_recursive(array ...$replacements)
  * @method self pad(int $length, mixed $value)
+ * @method self push(mixed ...$values)
  */
 class LazyIterator implements \IteratorAggregate
 {
@@ -70,6 +72,7 @@ class LazyIterator implements \IteratorAggregate
         'replace' => ReplaceOperation::class,
         'replace_recursive' => ReplaceRecursiveOperation::class,
         'pad' => PadOperation::class,
+        'push' => PushOperation::class,
         'sum' => SumConsumer::class,
         'count_values' => CountValuesConsumer::class,
     ];

@@ -12,7 +12,10 @@ class CountValuesConsumer implements IteratorConsumer
 
         foreach ($items as $item) {
             if (!is_int($item) && !is_string($item)) {
-                array_count_values([$item]);
+                trigger_error(sprintf(
+                    'array_count_values(): Can only count string and int values, %s given',
+                    get_debug_type($item),
+                ), E_USER_WARNING);
                 continue;
             }
 

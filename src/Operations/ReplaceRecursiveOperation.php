@@ -2,10 +2,43 @@
 
 namespace Iterators\Operations;
 
-final class ReplaceRecursiveOperation extends AbstractNativeArrayOperation
+use Iterators\IteratorOperation;
+
+final class ReplaceRecursiveOperation implements IteratorOperation
 {
-    protected function apply(array $items, mixed ...$args): array
+    public function __invoke(iterable $items, mixed ...$args): iterable
     {
-        return \array_replace_recursive($items, ...$args);
+        $result = [];
+        foreach ($items as $key => $value) {
+            $result[$key] = $value;
+        }
+
+        $argumentNumber = 2;
+        foreach ($args as $replacement) {
+            if (! is_array($replacement)) {
+                throw new \TypeError(sprintf(
+                    'array_replace_recursive(): Argument #%d must be of type array, %s given',
+                    $argumentNumber,
+                    get_debug_type($replacement),
+                ));
+            }
+            $result = self::replace($result, $replacement);
+            $argumentNumber++;
+        }
+
+        yield from $result;
+    }
+
+    private static function replace(array $items, array $replacement): array
+    {
+        foreach ($replacement as $key => $value) {
+            if (isset($items[$key]) && is_array($items[$key]) && is_array($value)) {
+                $items[$key] = self::replace($items[$key], $value);
+            } else {
+                $items[$key] = $value;
+            }
+        }
+
+        return $items;
     }
 }

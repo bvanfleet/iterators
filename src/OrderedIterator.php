@@ -37,7 +37,18 @@ class OrderedIterator implements \IteratorAggregate
 
     public function reverse(): self
     {
-        $this->items = array_reverse($this->items, true);
+        $reversed = [];
+        $keys = [];
+        foreach ($this->items as $key => $_) {
+            $keys[] = $key;
+        }
+
+        for ($index = count($keys) - 1; $index >= 0; $index--) {
+            $key = $keys[$index];
+            $reversed[$key] = $this->items[$key];
+        }
+
+        $this->items = $reversed;
 
         return $this;
     }

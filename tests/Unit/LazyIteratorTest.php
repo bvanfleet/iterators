@@ -10,6 +10,7 @@ use Iterators\LazyIterator;
 use Iterators\Operations\FilterOperation;
 use Iterators\Operations\KeysOperation;
 use Iterators\Operations\MapOperation;
+use Iterators\Operations\PadOperation;
 use Iterators\Operations\ReverseOperation;
 use Iterators\Operations\SliceOperation;
 use Iterators\Operations\UniqueOperation;
@@ -99,6 +100,14 @@ final class LazyIteratorTest extends TestCase
         );
     }
 
+    public function testCombineUsesValueIterationOrder(): void
+    {
+        self::assertSame(
+            [10 => 'red', 20 => 'blue'],
+            LazyIterator::from([10, 20])->combine(['first' => 'red', 'second' => 'blue'])->toArray(),
+        );
+    }
+
     public function testArrayOperationsSupportNativeNamedArguments(): void
     {
         self::assertSame(
@@ -108,6 +117,14 @@ final class LazyIteratorTest extends TestCase
         self::assertSame(
             \array_column([['id' => 10, 'name' => 'red']], column_key: 'name', index_key: 'id'),
             LazyIterator::from([['id' => 10, 'name' => 'red']])->column(column_key: 'name', index_key: 'id')->toArray(),
+        );
+        self::assertSame(
+            \array_pad(['a'], length: 3, value: 'pad'),
+            LazyIterator::from(['a'])->pad(length: 3, value: 'pad')->toArray(),
+        );
+        self::assertSame(
+            ['a' => 2],
+            LazyIterator::from(['a' => 1])->replace(replacements: ['a' => 2])->toArray(),
         );
     }
 
@@ -122,6 +139,79 @@ final class LazyIteratorTest extends TestCase
         self::assertSame(
             \array_chunk([3 => 'first', 7 => 'second', 9 => 'third'], 2, true),
             LazyIterator::from($source())->chunk(2, true)->toArray(),
+        );
+    }
+
+    public function testReplaceStreamsAndAppendsUnmatchedReplacementKeys(): void
+    {
+        $read = 0;
+        $source = static function () use (&$read): \Generator {
+            $read++;
+            yield 'first' => 10;
+            $read++;
+            yield 'second' => 20;
+        };
+
+        $result = LazyIterator::from($source())->replace(
+            ['second' => 200, 'third' => 30],
+            ['first' => 100],
+        );
+
+        self::assertSame(0, $read);
+        $iterator = $result->getIterator();
+        $iterator->rewind();
+
+        self::assertSame(1, $read);
+        self::assertSame(100, $iterator->current());
+        self::assertSame(
+            ['first' => 100, 'second' => 200, 'third' => 30],
+            iterator_to_array($iterator),
+        );
+    }
+
+    public function testPadOperationMatchesNativeArrayKeys(): void
+    {
+        $operation = new PadOperation();
+
+        foreach ([
+            [[5 => 'a'], 2, 0],
+            [['name' => 'red', 7 => 'blue'], 3, 'pad'],
+            [['name' => 'red', 7 => 'blue'], -4, 'pad'],
+            [[5 => 'a'], 1, 0],
+        ] as [$items, $length, $value]) {
+            self::assertSame(
+                \array_pad($items, $length, $value),
+                iterator_to_array($operation($items, $length, $value)),
+            );
+        }
+    }
+
+    public function testPushAppendsLazilyUsingNextNumericKey(): void
+    {
+        $read = 0;
+        $source = static function () use (&$read): \Generator {
+            $read++;
+            yield 'label' => 'first';
+            $read++;
+            yield 4 => 'second';
+        };
+
+        $result = LazyIterator::from($source())->push('third', 'fourth');
+
+        self::assertSame(0, $read);
+        $iterator = $result->getIterator();
+        $iterator->rewind();
+        self::assertSame(1, $read);
+        self::assertSame(
+            ['label' => 'first', 4 => 'second', 5 => 'third', 6 => 'fourth'],
+            iterator_to_array($iterator),
+        );
+
+        $native = [-5 => 'existing'];
+        \array_push($native, 'added');
+        self::assertSame(
+            $native,
+            LazyIterator::from([-5 => 'existing'])->push('added')->toArray(),
         );
     }
 
