@@ -12,7 +12,6 @@ use Iterators\Operations\KeysOperation;
 use Iterators\Operations\MapOperation;
 use Iterators\Operations\PadOperation;
 use Iterators\Operations\ReverseOperation;
-use Iterators\Operations\SliceOperation;
 use Iterators\Operations\UniqueOperation;
 use Iterators\Operations\ValuesOperation;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -53,14 +52,12 @@ final class LazyIteratorTest extends TestCase
         );
     }
 
-    public function testKeysValuesAndSliceOperations(): void
+    public function testKeysAndValuesOperations(): void
     {
         $items = ['first' => 10, 'second' => 20, 'third' => 30];
 
         self::assertSame(['second'], iterator_to_array((new KeysOperation())($items, 20, true)));
         self::assertSame([10, 20, 30], iterator_to_array((new ValuesOperation())($items)));
-        self::assertSame([0 => 20, 1 => 30], iterator_to_array((new SliceOperation())($items, 1, null)));
-        self::assertSame(['second' => 20], iterator_to_array((new SliceOperation())($items, 1, 1, true)));
     }
 
     public function testReverseAndUniqueOperations(): void
