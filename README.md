@@ -60,12 +60,13 @@ Contributions are welcome. To get started:
 
 1. Fork and clone the repository.
 2. Install the development dependencies with `composer install`.
-3. Make a focused change. Implementations live in `src/`, with tests in
-   `tests/Unit/`.
+3. Make a focused change. Implementations live in `src/`, with focused test
+   classes in `tests/Unit/` (for example, run
+   `vendor/bin/phpunit tests/Unit/SliceOperationTest.php` for slice behavior).
 4. Run the test suite:
 
    ```bash
-   vendor/bin/phpunit
+   composer run-script test
    ```
 
 5. Add or update tests for behavior changes, then open a pull request describing
