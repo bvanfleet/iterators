@@ -45,10 +45,11 @@ complete native-function parity in every edge case.
 These operations are implemented in the library rather than delegated to PHP's
 corresponding array functions. `replace()` and `push()` stream their output;
 `chunk()`, `column()`, `diff*()`, and `intersect*()` can process the source as
-they iterate. `combine()`, `flip()`, `merge()`, `replace_recursive()`, and
-`pad()` need a materialized source or equivalent full-source state to preserve
-their output behavior. PHP's built-ins remain useful as behavioral references
-in tests.
+they iterate. `slice()` streams for nonnegative offsets and lengths, but
+buffers for negative offsets or lengths because those depend on the source end.
+`combine()`, `flip()`, `merge()`, `replace_recursive()`, and `pad()` need a
+materialized source or equivalent full-source state to preserve their output
+behavior. PHP's built-ins remain useful as behavioral references in tests.
 
 ### Not implemented
 
@@ -116,8 +117,6 @@ These inspect or consume the source without returning a transformed iterable:
 
 - `map()` accepts one source and preserves its keys; it does not implement
   `array_map()`'s multiple-array behavior.
-- `slice()` does not yet fully implement `array_slice()` semantics for negative
-  offsets and negative lengths.
 - `filter()` does not reproduce PHP's exact warning and error behavior for
   every invalid input.
 - `reverse()` buffers its input, and its iterator method's defaults are not a

@@ -66,6 +66,8 @@ Memory use also depends on the operation:
   input.
 - `reverse()` buffers the source because it cannot yield the last item first
   without reaching the end.
+- `slice()` buffers the source for negative offsets or lengths because those
+  positions are defined relative to the end of the input.
 - `pad()` buffers the source to determine how many values to add.
 - `unique()` retains previously encountered values or selector results to
   detect duplicates.
