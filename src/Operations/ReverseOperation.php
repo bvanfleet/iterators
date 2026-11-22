@@ -8,7 +8,9 @@ final class ReverseOperation implements IteratorOperation
 {
     public function __invoke(iterable $items, mixed ...$args): iterable
     {
-        $preserveKeys = $args[0] ?? true;
+        $preserveKeys = array_key_exists('preserve_keys', $args)
+            ? $args['preserve_keys']
+            : ($args[0] ?? false);
         $values = [];
         foreach ($items as $key => $value) {
             $values[] = [$key, $value];

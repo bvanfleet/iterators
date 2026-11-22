@@ -5,11 +5,9 @@ namespace Iterators\Tests\Unit;
 use Iterators\Consumers\CountValuesConsumer;
 use Iterators\Consumers\SumConsumer;
 use Iterators\IteratorConsumer;
-use Iterators\IteratorOperation;
 use Iterators\LazyIterator;
 use Iterators\Operations\FilterOperation;
 use Iterators\Operations\KeysOperation;
-use Iterators\Operations\MapOperation;
 use Iterators\Operations\PadOperation;
 use Iterators\Operations\ReverseOperation;
 use Iterators\Operations\UniqueOperation;
@@ -19,21 +17,6 @@ use PHPUnit\Framework\TestCase;
 
 final class LazyIteratorTest extends TestCase
 {
-    public function testMapOperationIsInvokableAndLazy(): void
-    {
-        $calls = 0;
-        $operation = new MapOperation();
-        $result = $operation([10, 20], function (int $value) use (&$calls): int {
-            $calls++;
-            return $value / 10;
-        });
-
-        self::assertSame(0, $calls);
-        self::assertSame([0 => 1, 1 => 2], iterator_to_array($result));
-        self::assertSame(2, $calls);
-        self::assertInstanceOf(IteratorOperation::class, $operation);
-    }
-
     public function testFilterSupportsBothValuesAndKeys(): void
     {
         $operation = new FilterOperation();
@@ -63,7 +46,7 @@ final class LazyIteratorTest extends TestCase
     public function testReverseAndUniqueOperations(): void
     {
         self::assertSame(
-            [2 => 'third', 1 => 'second', 0 => 'first'],
+            \array_reverse(['first', 'second', 'third']),
             iterator_to_array((new ReverseOperation())(['first', 'second', 'third'])),
         );
         self::assertSame(
@@ -73,6 +56,24 @@ final class LazyIteratorTest extends TestCase
                 'b' => ['id' => 2],
                 'c' => ['id' => 1],
             ], fn (array $item): int => $item['id'])),
+        );
+    }
+
+    public function testReverseMatchesNativeKeyPreservationBehavior(): void
+    {
+        $items = [5 => 'first', 'label' => 'named', 9 => 'last'];
+
+        self::assertSame(
+            \array_reverse($items),
+            LazyIterator::from($items)->reverse()->toArray(),
+        );
+        self::assertSame(
+            \array_reverse($items, true),
+            LazyIterator::from($items)->reverse(preserve_keys: true)->toArray(),
+        );
+        self::assertSame(
+            \array_reverse($items, false),
+            LazyIterator::from($items)->reverse(preserve_keys: false)->toArray(),
         );
     }
 

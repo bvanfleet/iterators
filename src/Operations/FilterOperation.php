@@ -8,16 +8,17 @@ final class FilterOperation implements IteratorOperation
 {
     public function __invoke(iterable $items, mixed ...$args): iterable
     {
-        $callback = $args[0] ?? null;
-        $mode = $args[1] ?? 0;
+        $callback = array_key_exists('callback', $args) ? $args['callback'] : ($args[0] ?? null);
+        $mode = array_key_exists('mode', $args) ? $args['mode'] : ($args[1] ?? 0);
 
         if (! is_null($callback) && ! is_callable($callback)) {
-            throw new \InvalidArgumentException('A valid callback function must be provided.');
+            throw new \TypeError(sprintf(
+                'array_filter(): Argument #2 ($callback) must be a valid callback or null, %s given',
+                get_debug_type($callback),
+            ));
         }
 
-        if (! in_array($mode, [0, ARRAY_FILTER_USE_KEY, ARRAY_FILTER_USE_BOTH], true)) {
-            throw new \ValueError('Invalid array_filter mode.');
-        }
+        $mode = self::normalizeMode($mode);
 
         foreach ($items as $key => $value) {
             $keep = match ($mode) {
@@ -30,5 +31,10 @@ final class FilterOperation implements IteratorOperation
                 yield $key => $value;
             }
         }
+    }
+
+    private static function normalizeMode(?int $mode): int
+    {
+        return $mode ?? 0;
     }
 }

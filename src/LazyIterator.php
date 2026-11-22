@@ -33,7 +33,7 @@ use Iterators\Operations\ValuesOperation;
  *
  * @implements \IteratorAggregate<TKey, TValue>
  *
- * @method self<TKey, TValue> map(callable $callback)
+ * @method self<TKey, mixed> map(?callable $callback, array<array-key, mixed> ...$arrays)
  * @method self<TKey, TValue> filter(?callable $callback = null, int $mode = 0)
  * @method self<int, TValue> keys(mixed $search_value = null, bool $strict = false)
  * @method self<int, TValue> values()
