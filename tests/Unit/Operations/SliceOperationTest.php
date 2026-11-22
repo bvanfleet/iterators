@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 final class SliceOperationTest extends TestCase
 {
+    /** @param array<array-key, mixed> $items */
     #[DataProvider('sliceCases')]
     public function testSliceMatchesArraySlice(
         array $items,
@@ -77,6 +78,9 @@ final class SliceOperationTest extends TestCase
         self::assertSame(0, $read);
     }
 
+    /**
+     * @return iterable<string, array{array<array-key, mixed>, int, ?int, bool}>
+     */
     public static function sliceCases(): iterable
     {
         $items = ['first' => 10, 4 => 20, 'third' => 30, 8 => 40, 'last' => 50];

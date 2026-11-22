@@ -28,28 +28,46 @@ use Iterators\Operations\UniqueOperation;
 use Iterators\Operations\ValuesOperation;
 
 /**
- * @method self chunk(int $length, bool $preserve_keys = false)
- * @method self column(int|string|null $column_key, int|string|null $index_key = null)
- * @method self flip()
- * @method self combine(array $values)
- * @method self diff(array ...$arrays)
- * @method self diff_assoc(array ...$arrays)
- * @method self diff_key(array ...$arrays)
- * @method self intersect(array ...$arrays)
- * @method self intersect_assoc(array ...$arrays)
- * @method self intersect_key(array ...$arrays)
- * @method self merge(array ...$arrays)
- * @method self replace(array ...$replacements)
- * @method self replace_recursive(array ...$replacements)
- * @method self pad(int $length, mixed $value)
- * @method self push(mixed ...$values)
+ * @template TKey of array-key
+ * @template TValue
+ *
+ * @implements \IteratorAggregate<TKey, TValue>
+ *
+ * @method self<TKey, TValue> map(callable $callback)
+ * @method self<TKey, TValue> filter(?callable $callback = null, int $mode = 0)
+ * @method self<int, TValue> keys(mixed $search_value = null, bool $strict = false)
+ * @method self<int, TValue> values()
+ * @method self<array-key, TValue> slice(int $offset = 0, ?int $length = null, bool $preserve_keys = false)
+ * @method self<array-key, TValue> reverse(bool $preserve_keys = true)
+ * @method self<TKey, TValue> unique(?callable $key_selector = null)
+ * @method self<int, array<array-key, TValue>> chunk(int $length, bool $preserve_keys = false)
+ * @method self<array-key, mixed> column(int|string|null $column_key, int|string|null $index_key = null)
+ * @method self<array-key, TKey> flip()
+ * @method self<TKey, mixed> combine(array<array-key, mixed> $values)
+ * @method self<TKey, TValue> diff(array<array-key, mixed> ...$arrays)
+ * @method self<TKey, TValue> diff_assoc(array<array-key, mixed> ...$arrays)
+ * @method self<TKey, TValue> diff_key(array<array-key, mixed> ...$arrays)
+ * @method self<TKey, TValue> intersect(array<array-key, mixed> ...$arrays)
+ * @method self<TKey, TValue> intersect_assoc(array<array-key, mixed> ...$arrays)
+ * @method self<TKey, TValue> intersect_key(array<array-key, mixed> ...$arrays)
+ * @method self<array-key, TValue> merge(array<array-key, mixed> ...$arrays)
+ * @method self<array-key, TValue> replace(array<array-key, mixed> ...$replacements)
+ * @method self<array-key, TValue> replace_recursive(array<array-key, mixed> ...$replacements)
+ * @method self<array-key, TValue> pad(int $length, mixed $value)
+ * @method self<array-key, TValue> push(mixed ...$values)
+ * @method mixed sum()
+ * @method array<int|string, int> count_values()
  */
 class LazyIterator implements \IteratorAggregate
 {
+    /**
+     * @param iterable<TKey, TValue> $source
+     */
     private function __construct(private readonly iterable $source)
     {
     }
 
+    /** @var array<string, class-string<IteratorConsumer|IteratorOperation>> */
     private static array $dispatch = [
         'map' => MapOperation::class,
         'filter' => FilterOperation::class,
@@ -77,34 +95,42 @@ class LazyIterator implements \IteratorAggregate
         'count_values' => CountValuesConsumer::class,
     ];
 
+    /**
+     * @template TFromKey of array-key
+     * @template TFromValue
+     * @param iterable<TFromKey, TFromValue> $source
+     * @return self<TFromKey, TFromValue>
+     */
     public static function from(iterable $source): self
     {
         return new self($source);
     }
 
-    public function getIterator(): \Traversable
+    /**
+     * @return \Generator<TKey, TValue>
+     */
+    public function getIterator(): \Generator
     {
         yield from $this->source;
     }
 
+    /** @return array<TKey, TValue> */
     public function toArray(): array
     {
         return iterator_to_array($this->source);
     }
 
+    /** @param array<int|string, mixed> $arguments */
     public function __call(string $name, array $arguments): mixed
     {
-        $class = self::$dispatch[$name] ?? null;
-
-        if ($class === null) {
-            throw new \BadMethodCallException(sprintf('Method "%s" is not supported.', $name));
-        }
+        $class = self::$dispatch[$name]
+            ?? throw new \BadMethodCallException("Method '$name' is not supported.");
 
         $handler = new $class();
-        return match(true) {
-            $handler instanceof IteratorConsumer => $handler($this->source, ...$arguments),
-            $handler instanceof IteratorOperation => new self($handler($this->source, ...$arguments)),
-            default => throw new \LogicException(sprintf('Invalid iterator handler configured for "%s".', $name)),
-        };
+        if ($handler instanceof IteratorConsumer) {
+            return $handler($this->source, ...$arguments);
+        }
+
+        return new self($handler($this->source, ...$arguments));
     }
 }

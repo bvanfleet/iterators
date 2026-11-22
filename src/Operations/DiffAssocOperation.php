@@ -39,6 +39,7 @@ final class DiffAssocOperation implements IteratorOperation
 
     }
 
+    /** @param array<array-key, mixed> $array */
     private static function hasKey(array $array, int|string $key): bool
     {
         foreach ($array as $candidateKey => $_) {

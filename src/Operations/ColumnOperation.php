@@ -39,6 +39,7 @@ final class ColumnOperation implements IteratorOperation
         }
     }
 
+    /** @param array<array-key, mixed> $fields */
     private static function hasKey(array $fields, mixed $key): bool
     {
         foreach ($fields as $fieldKey => $_) {
@@ -52,6 +53,7 @@ final class ColumnOperation implements IteratorOperation
         return false;
     }
 
+    /** @param array<array-key, mixed> $fields */
     private static function valueForKey(array $fields, mixed $key): mixed
     {
         foreach ($fields as $fieldKey => $value) {

@@ -16,6 +16,10 @@ final class DiffOperation implements IteratorOperation
         }
     }
 
+    /**
+     * @param array<int|string, mixed> $args
+     * @return list<array<array-key, mixed>>
+     */
     private static function arrays(array $args): array
     {
         $others = [];
@@ -35,6 +39,7 @@ final class DiffOperation implements IteratorOperation
         return $others;
     }
 
+    /** @param list<array<array-key, mixed>> $arrays */
     private static function contains(array $arrays, mixed $value): bool
     {
         foreach ($arrays as $array) {

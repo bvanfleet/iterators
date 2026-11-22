@@ -6,6 +6,9 @@ use \Iterators\IteratorConsumer;
 
 class SumConsumer implements IteratorConsumer
 {
+    /**
+     * @param iterable<array-key, mixed> $items
+     */
     public function __invoke(iterable $items, mixed ...$args): mixed
     {
         $sum = 0;

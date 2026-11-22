@@ -29,6 +29,11 @@ final class ReplaceRecursiveOperation implements IteratorOperation
         yield from $result;
     }
 
+    /**
+     * @param array<array-key, mixed> $items
+     * @param array<array-key, mixed> $replacement
+     * @return array<array-key, mixed>
+     */
     private static function replace(array $items, array $replacement): array
     {
         foreach ($replacement as $key => $value) {

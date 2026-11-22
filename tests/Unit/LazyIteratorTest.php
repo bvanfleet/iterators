@@ -87,6 +87,10 @@ final class LazyIteratorTest extends TestCase
         self::assertSame([0 => 20, 1 => 30], $result);
     }
 
+    /**
+     * @param array<array-key, mixed> $items
+     * @param list<mixed> $args
+     */
     #[DataProvider('arrayOperationCases')]
     public function testArrayOperationsMatchPhpBuiltIns(string $method, array $items, array $args): void
     {
@@ -245,11 +249,15 @@ final class LazyIteratorTest extends TestCase
     public function testUnsupportedMethodThrows(): void
     {
         $this->expectException(\BadMethodCallException::class);
-        $this->expectExceptionMessage('Method "missing" is not supported.');
+        $this->expectExceptionMessage("Method 'missing' is not supported.");
 
-        LazyIterator::from([])->missing();
+        // todo: revert back to Lazyiterator::from()->missing() and add phpstan ignore comment
+        LazyIterator::from([])->__call('missing', []);
     }
 
+    /**
+     * @return iterable<string, array{string, array<array-key, mixed>, list<mixed>}>
+     */
     public static function arrayOperationCases(): iterable
     {
         yield 'chunk' => ['chunk', ['a' => 1, 'b' => 2, 'c' => 3], [2, true]];

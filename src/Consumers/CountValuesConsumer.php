@@ -6,6 +6,10 @@ use Iterators\IteratorConsumer;
 
 class CountValuesConsumer implements IteratorConsumer
 {
+    /**
+     * @param iterable<array-key, mixed> $items
+     * @return array<int|string, int>
+     */
     public function __invoke(iterable $items, mixed ...$args): mixed
     {
         $counts = [];
