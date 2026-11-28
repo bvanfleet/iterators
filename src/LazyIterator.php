@@ -3,6 +3,10 @@
 namespace Iterators;
 
 use Iterators\Consumers\CountValuesConsumer;
+use Iterators\Consumers\KeyFirstConsumer;
+use Iterators\Consumers\KeyLastConsumer;
+use Iterators\Consumers\KeySearchConsumer;
+use Iterators\Consumers\ReduceConsumer;
 use Iterators\Consumers\SumConsumer;
 use Iterators\Operations\ChunkOperation;
 use Iterators\Operations\ColumnOperation;
@@ -15,6 +19,7 @@ use Iterators\Operations\FlipOperation;
 use Iterators\Operations\IntersectAssocOperation;
 use Iterators\Operations\IntersectKeyOperation;
 use Iterators\Operations\IntersectOperation;
+use Iterators\Operations\IntersectUKeyOperation;
 use Iterators\Operations\KeysOperation;
 use Iterators\Operations\MapOperation;
 use Iterators\Operations\MergeOperation;
@@ -25,6 +30,7 @@ use Iterators\Operations\ReplaceRecursiveOperation;
 use Iterators\Operations\ReverseOperation;
 use Iterators\Operations\SliceOperation;
 use Iterators\Operations\UniqueOperation;
+use Iterators\Operations\UDiffOperation;
 use Iterators\Operations\ValuesOperation;
 
 /**
@@ -47,9 +53,11 @@ use Iterators\Operations\ValuesOperation;
  * @method self<TKey, TValue> diff(array<array-key, mixed> ...$arrays)
  * @method self<TKey, TValue> diff_assoc(array<array-key, mixed> ...$arrays)
  * @method self<TKey, TValue> diff_key(array<array-key, mixed> ...$arrays)
+ * @method self<TKey, TValue> udiff(array<array-key, mixed>|callable ...$arraysAndComparator)
  * @method self<TKey, TValue> intersect(array<array-key, mixed> ...$arrays)
  * @method self<TKey, TValue> intersect_assoc(array<array-key, mixed> ...$arrays)
  * @method self<TKey, TValue> intersect_key(array<array-key, mixed> ...$arrays)
+ * @method self<TKey, TValue> intersect_ukey(array<array-key, mixed>|callable ...$arraysAndComparator)
  * @method self<array-key, TValue> merge(array<array-key, mixed> ...$arrays)
  * @method self<array-key, TValue> replace(array<array-key, mixed> ...$replacements)
  * @method self<array-key, TValue> replace_recursive(array<array-key, mixed> ...$replacements)
@@ -57,6 +65,10 @@ use Iterators\Operations\ValuesOperation;
  * @method self<array-key, TValue> push(mixed ...$values)
  * @method mixed sum()
  * @method array<int|string, int> count_values()
+ * @method int|string|null key_first()
+ * @method int|string|null key_last()
+ * @method int|string|false key_search(mixed $needle, bool $strict = false)
+ * @method mixed reduce(callable $callback, mixed $initial = null)
  */
 class LazyIterator implements \IteratorAggregate
 {
@@ -83,9 +95,11 @@ class LazyIterator implements \IteratorAggregate
         'diff' => DiffOperation::class,
         'diff_assoc' => DiffAssocOperation::class,
         'diff_key' => DiffKeyOperation::class,
+        'udiff' => UDiffOperation::class,
         'intersect' => IntersectOperation::class,
         'intersect_assoc' => IntersectAssocOperation::class,
         'intersect_key' => IntersectKeyOperation::class,
+        'intersect_ukey' => IntersectUKeyOperation::class,
         'merge' => MergeOperation::class,
         'replace' => ReplaceOperation::class,
         'replace_recursive' => ReplaceRecursiveOperation::class,
@@ -93,6 +107,10 @@ class LazyIterator implements \IteratorAggregate
         'push' => PushOperation::class,
         'sum' => SumConsumer::class,
         'count_values' => CountValuesConsumer::class,
+        'key_first' => KeyFirstConsumer::class,
+        'key_last' => KeyLastConsumer::class,
+        'key_search' => KeySearchConsumer::class,
+        'reduce' => ReduceConsumer::class,
     ];
 
     /**
