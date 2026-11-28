@@ -51,14 +51,10 @@ The operation interface is `IteratorOperation::__invoke(iterable $items, mixed
 | --------------- | ------------------ | ---------------------------- |
 | Streaming, with small per-item or per-chunk work | `map()`, `filter()`, `keys()`, `values()`, `column()`, `chunk()`, `slice()` | Values are yielded as the source is traversed. `chunk()` retains the current chunk; the other operations do not need to retain the complete source for ordinary processing. `slice()` buffers when its offset or length is negative because those cases depend on the source end. |
 | Streaming with operation-specific state | `push()`, `replace()`, `diff()`, `diff_assoc()`, `diff_key()`, `intersect()`, `intersect_assoc()`, `intersect_key()` | `push()` tracks the next numeric key; `replace()` retains replacement entries and any unmatched entries until the source ends. The difference and intersection operations retain their array arguments and scan those arrays while streaming the source. |
-| Stateful duplicate detection | `unique()` | Retains each selector result or value already seen. Memory grows with the number of distinct candidates; the current implementation compares each new candidate with the retained candidates. |
+| Stateful duplicate detection | `unique()` | Retains distinct candidates, so memory grows with the number of distinct values. Scalar, object, and resource candidates use indexed lookups; array candidates use strict comparisons against prior array candidates. |
 | Buffers the source or full output before yielding | `reverse()`, `combine()`, `flip()`, `merge()`, `pad()`, `replace_recursive()` | These need data from the complete source or the complete result before they can provide the expected output. Their memory cost grows with input or output size. |
 
-This table describes the current implementation, not a promise of complete
-native-array compatibility. For example, `map()` handles one source and
-preserves its keys; `replace()` and `push()` produce iterable output rather
-than the scalar return values of their PHP array counterparts. See the
-[roadmap](../roadmap.md) for the broader inventory and compatibility gaps.
+This table describes the current implementation, not a promise of complete native-array compatibility. `map()` accepts multiple input arrays and pairs values by iteration order, but when given one source it preserves keys and passes both value and key to the callback. `replace()` and `push()` produce iterable output rather than the scalar return values of their PHP array counterparts. See the [roadmap](../roadmap.md) for the broader inventory and compatibility gaps.
 
 ## Consumers
 
@@ -70,25 +66,28 @@ The consumer interface is `IteratorConsumer::__invoke(iterable $items, mixed
 - `count_values()` returns a count map keyed by each distinct integer or
   string value. It emits a PHP warning and skips values of other types; its
   result memory grows with the number of distinct countable values.
+- `key_first()` returns the first key, or `null` for an empty source, and stops
+  after reading the first item.
+- `key_last()` returns the last key, or `null` for an empty source. It must
+  traverse the entire iterable but retains only the current key.
+- `key_search()` returns the first key whose value matches the needle, or
+  `false` when no value matches. It uses loose comparison by default, supports
+  strict comparison, and stops at the first match.
+- `reduce()` passes an accumulator and each source value to a callback in
+  iteration order, then returns the final accumulator. It consumes the source
+  once and returns the initial value unchanged for an empty source.
 
-Both are terminal calls in the fluent API. They consume the input when
-invoked, and their result cannot be followed by another iterator operation.
+All consumers are terminal calls in the fluent API. They consume the input
+when invoked, and their result cannot be followed by another iterator operation.
 This is why “consumer” means terminal in pipeline shape, not necessarily
 “materialize the entire input.”
 
-## Materialization with `OrderedIterator`
+## Materialization and eager operations
 
-There is not currently a separate materializer interface or a class in a
-`Materializers` namespace. The concrete eager counterpart is
-`OrderedIterator::from()`: its constructor traverses the source immediately and
-stores all key-value pairs in an array.
-
-`sort()` mutates that stored array, using `asort()` by default or `uasort()` for
-a supplied comparator, and returns the same `OrderedIterator`. `reverse()` also
-mutates it and returns the same instance. Unlike a streaming transformation,
-this API makes the complete source available for reordering, at the cost of
-retaining it in memory. `OrderedIterator` is separate from `LazyIterator` and
-is not part of its dynamic operation dispatch.
+There is no dedicated materializer interface or eager ordering wrapper in the
+current source tree. Operations such as `reverse()` still buffer internally
+while implementing `IteratorOperation` and returning an iterable. Sorting is
+not currently exposed by `LazyIterator`.
 
 Some operations perform similar buffering internally, but they still implement
 `IteratorOperation` and return iterables. That does not make them consumers or
@@ -105,5 +104,6 @@ be explicit where it is necessary to preserve output semantics. See the
 [design philosophy](../philosophy.md) for the broader trade-offs.
 
 The roadmap prioritizes clear iterable behavior and explicit memory trade-offs.
-Comparator-based difference and intersection variants remain possible later
-additions once their callback semantics are clearly specified.
+Some callback-comparator variants, such as `diff_ukey()` and
+`intersect_uassoc()`, remain possible additions once their callback semantics
+are clearly specified.

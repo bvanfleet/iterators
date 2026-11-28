@@ -65,7 +65,7 @@ LazyIterator::from($orders)
     ->map($c);
 ```
 
-The plan contains three map steps. Since the current `map()` passes both the value and key to each callback and preserves the key, a fused mapper must retain that behavior and call order. Conceptually, its callback is:
+The plan contains three single-source map steps. Since the current `map()` passes both the value and key to each callback in this case and preserves the key, a fused mapper must retain that behavior and call order. Conceptually, its callback is:
 
 ```php
 fn ($value, $key) => $c($b($a($value, $key), $key), $key)
@@ -132,7 +132,7 @@ The first segment can yield values into the sort, but the sort must consume that
 
 A materializer and a consumer have different roles here. A materializer produces data that later operations can continue to process, while a consumer returns a final result and ends the pipeline. `toArray()` is a terminal materialization of the final result; it is not an intermediate sort step. Consumers such as `sum()` likewise end the pipeline and cannot be followed by another iterator operation unless a distinct API is designed for that purpose.
 
-The current repository does not have a materializer interface or a `sort()` method on `LazyIterator`. `OrderedIterator` eagerly stores its source and supports sorting separately. The example above describes a possible v2 pipeline, not existing behavior; whether sorting should join that fluent API is an open API-design question.
+The current repository does not have a materializer interface, a `sort()` method on `LazyIterator`, or an eager ordering wrapper in the source tree. The example above describes a possible v2 pipeline, not existing behavior; whether sorting should join that fluent API is an open API-design question.
 
 ## Correctness constraints
 
@@ -152,7 +152,7 @@ These constraints mean optimization should be conservative. It may be necessary 
 2. **Execution model:** Should the plan be interpreted by a runner, compiled into fused generator segments, or use a hybrid? Recording steps is the foundation, but the execution strategy determines whether nesting is actually reduced.
 3. **Preparation policy:** Is `compile()` an explicit user API, an internal phase invoked automatically at evaluation, or both? How should a simple plan avoid unnecessary preparation, and how should a compiled plan be cached or invalidated?
 4. **Optimization scope:** Which adjacent operations are safe and valuable to fuse initially? Map-map and filter-filter are candidates, but key modes and callback effects need explicit rules.
-5. **Materializer API:** Should operations such as sorting be fluent methods on `LazyIterator`, or remain a separate eager API such as `OrderedIterator`? How should an intermediate materializer return data to the remaining plan?
+5. **Materializer API:** Should operations such as sorting be fluent methods on `LazyIterator`, or remain a separate eager API? How should an intermediate materializer return data to the remaining plan?
 6. **Evaluation and reuse:** Does each iteration execute the plan again, and what happens when its source is one-shot? Must building or inspecting a plan remain side-effect free?
 7. **Optimization evidence:** Which representative pipelines and data sources should be benchmarked? Measure elapsed time and peak memory against both the current implementation and appropriate native-array baselines. Include plan-construction and compilation time, and distinguish one-off from reused plans. Separate library-side overhead from source and callback costs as far as practical; test streaming pipelines with large sources as well as plans with repeated operations and materialization boundaries.
 

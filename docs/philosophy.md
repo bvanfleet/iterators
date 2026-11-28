@@ -69,11 +69,13 @@ Memory use also depends on the operation:
 - `slice()` buffers the source for negative offsets or lengths because those
   positions are defined relative to the end of the input.
 - `pad()` buffers the source to determine how many values to add.
-- `unique()` retains previously encountered values or selector results to
-  detect duplicates.
-- `toArray()` and result-producing consumers intentionally retain their
-  results. For example, `count_values()` builds a count for each distinct
-  integer or string value.
+- `unique()` retains distinct candidates or selector results to detect duplicates. It uses indexed lookups for scalar, object, and resource candidates, while array candidates require strict comparisons against earlier array candidates.
+- `toArray()` intentionally retains the complete result. Some consumers also
+  build result collections: `count_values()` stores a count for each distinct
+  integer or string value. Scalar consumers such as `sum()`, `key_first()`,
+  `key_last()`, `key_search()`, and `reduce()` instead retain only their
+  accumulator or current result, though they still consume their source as
+  required by their behavior.
 
 These costs are part of an operation's behavior, not an implementation detail
 to hide. Choose operations with the input size and memory budget in mind; do

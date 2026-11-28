@@ -62,7 +62,7 @@ Contributions are welcome. To get started:
 2. Install the development dependencies with `composer install`.
 3. Make a focused change. Implementations live in `src/`, with focused test
    classes in `tests/Unit/` (for example, run
-   `vendor/bin/phpunit tests/Unit/SliceOperationTest.php` for slice behavior).
+   `vendor/bin/phpunit tests/Unit/Operations/SliceOperationTest.php` for slice behavior).
 4. Run the test suite:
 
    ```bash
