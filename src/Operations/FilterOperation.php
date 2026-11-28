@@ -35,6 +35,14 @@ final class FilterOperation implements IteratorOperation
 
     private static function normalizeMode(?int $mode): int
     {
-        return $mode ?? 0;
+        $mode ??= 0;
+
+        if (! in_array($mode, [0, ARRAY_FILTER_USE_KEY, ARRAY_FILTER_USE_BOTH], true)) {
+            throw new \ValueError(
+                'array_filter(): Argument #3 ($mode) must be one of ARRAY_FILTER_USE_VALUE, ARRAY_FILTER_USE_KEY, or ARRAY_FILTER_USE_BOTH',
+            );
+        }
+
+        return $mode;
     }
 }

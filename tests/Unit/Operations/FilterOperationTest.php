@@ -14,15 +14,11 @@ final class FilterOperationTest extends TestCase
         iterator_to_array((new FilterOperation())([1], 'not_a_real_callback'));
     }
 
-    public function testUnrecognizedModeUsesValueFilteringLikeArrayFilter(): void
+    public function testUnrecognizedModeThrowsValueErrorLikeArrayFilter(): void
     {
-        $items = ['first' => 0, 'second' => 2];
-        $callback = static fn (int $value): bool => $value > 0;
+        $this->expectException(\ValueError::class);
 
-        self::assertSame(
-            \array_filter($items, $callback, 99),
-            iterator_to_array((new FilterOperation())($items, $callback, 99)),
-        );
+        iterator_to_array((new FilterOperation())(['first' => 0, 'second' => 2], null, 99));
     }
 
     public function testNumericStringModeIsCoercedLikeArrayFilter(): void
