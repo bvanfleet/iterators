@@ -1,0 +1,7 @@
+{
+    "phpunit.phpunit": "${workspaceFolder}/vendor/bin/phpunit",
+    "phpunit.args": [
+        "--configuration",
+        "phpunit.xml"
+    ]
+}

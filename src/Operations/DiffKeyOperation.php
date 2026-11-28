@@ -2,10 +2,45 @@
 
 namespace Iterators\Operations;
 
-final class DiffKeyOperation extends AbstractNativeArrayOperation
+use Iterators\IteratorOperation;
+
+final class DiffKeyOperation implements IteratorOperation
 {
-    protected function apply(array $items, mixed ...$args): array
+    public function __invoke(iterable $items, mixed ...$args): iterable
     {
-        return \array_diff_key($items, ...$args);
+        $others = [];
+        $argumentNumber = 2;
+        foreach ($args as $array) {
+            if (! is_array($array)) {
+                throw new \TypeError(sprintf(
+                    'array_diff_key(): Argument #%d must be of type array, %s given',
+                    $argumentNumber,
+                    get_debug_type($array),
+                ));
+            }
+            $others[] = $array;
+            $argumentNumber++;
+        }
+
+        foreach ($items as $key => $value) {
+            $found = false;
+            foreach ($others as $array) {
+                foreach ($array as $candidateKey => $_) {
+                    if ($candidateKey !== $key) {
+                        continue;
+                    }
+
+                    $found = true;
+                    break;
+                }
+                if ($found) {
+                    break;
+                }
+            }
+
+            if (! $found) {
+                yield $key => $value;
+            }
+        }
     }
 }
