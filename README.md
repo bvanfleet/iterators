@@ -12,7 +12,7 @@ Operations and consumers are invokable, so they can be used directly or through 
 
 ## Requirements
 
-- PHP 8.2+
+- PHP 8.3+
 - Composer
 
 ## Installation

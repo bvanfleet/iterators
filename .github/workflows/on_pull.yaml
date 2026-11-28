@@ -3,7 +3,6 @@ name: Pull Request
 on:
   pull_request:
     paths-ignore:
-      - .github/**
       - docs/**
 
 jobs:
@@ -11,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        php-version: ["8.3", "8.4", "8.5"]
+        php-version: ["8.3", "8.4", "8.5", "8.6"]
     steps:
       - name: Check out code
         uses: actions/checkout@v4
